@@ -3,12 +3,15 @@
     return document.getElementById(id);
   }
 
-  var card = $('card'),
-      openB = $('open'),
-      closeB = $('close'),
-      timer = null;
+  function init() {
+    var card = $('card'),
+        openB = $('open'),
+        closeB = $('close'),
+        timer = null;
 
-  function showRotateHint() {
+    if (!card || !openB || !closeB) return;
+
+    function showRotateHint() {
     var isMobile = /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     var isPortrait = window.innerHeight >= window.innerWidth;
 
@@ -38,26 +41,72 @@
     }
   }
 
-  window.addEventListener('resize', showRotateHint);
-  window.addEventListener('orientationchange', showRotateHint);
-  showRotateHint();
+    window.addEventListener('resize', showRotateHint);
+    window.addEventListener('orientationchange', showRotateHint);
+    showRotateHint();
 
-  openB.addEventListener('click', function () {
-    card.setAttribute('class', 'open-half');
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(function () {
-      card.setAttribute('class', 'open-fully');
-      timer = null;
-    }, 1000);
-  });
+    function launchFireworks() {
+    var container = document.createElement('div');
+    container.className = 'fireworks';
+    document.body.appendChild(container);
 
-  closeB.addEventListener('click', function () {
-    card.setAttribute('class', 'close-half');
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(function () {
-      card.setAttribute('class', '');
-      timer = null;
-    }, 1000);
-  });
+    for (var i = 0; i < 110; i++) {
+      var spark = document.createElement('span');
+      spark.className = 'firework';
+      spark.style.left = Math.random() * 100 + 'vw';
+      spark.style.top = Math.random() * 80 + 'vh';
+      spark.style.background = ['#ff5f6d', '#ffd166', '#06d6a0', '#4cc9f0', '#ff9f1c', '#ff7ee3'][i % 6];
+      spark.style.color = spark.style.background;
+      var angle = Math.random() * Math.PI * 2;
+      var distance = 180 + Math.random() * 320;
+      spark.style.setProperty('--x', (Math.cos(angle) * distance) + 'px');
+      spark.style.setProperty('--y', (Math.sin(angle) * distance) + 'px');
+      container.appendChild(spark);
+    }
+
+    setTimeout(function () {
+      container.remove();
+    }, 2600);
+  }
+
+    openB.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      launchFireworks();
+      card.setAttribute('class', 'open-half');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        card.setAttribute('class', 'open-fully');
+        timer = null;
+      }, 1000);
+    });
+
+    openB.onclick = function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      launchFireworks();
+      card.setAttribute('class', 'open-half');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        card.setAttribute('class', 'open-fully');
+        timer = null;
+      }, 1000);
+    };
+
+    closeB.addEventListener('click', function () {
+      card.setAttribute('class', 'close-half');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        card.setAttribute('class', '');
+        timer = null;
+      }, 1000);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 
 }());
